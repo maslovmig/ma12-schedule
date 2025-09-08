@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание МА-12</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            padding: 12px;
+            background-color: #f5f7fa;
+            color: #2d3748;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c5282;
+            margin-bottom: 8px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .week-info {
+            background: linear-gradient(135deg, #4c6ef5, #3b5bdb);
+            color: white;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        #current-week-info {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .week-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .week-label {
+            padding: 6px 12px;
+            border-radius: 18px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        .week-upper {
+            background-color: #4299e1;
+        }
+        
+        .week-lower {
+            background-color: #ed8936;
+        }
+        
+        .current {
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+        }
+        
+        .schedule-day {
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: white;
+        }
+        
+        .day-header {
+            background-color: #ebf4ff;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .day-icon {
+            font-size: 18px;
+        }
+        
+        .day-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .class-item {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            display: block;
+        }
+        
+        .class-item:last-child {
+            border-bottom: none;
+        }
+        
+        .time {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 15px;
+            display: block;
+        }
+        
+        .subject {
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #2d3748;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        
+        .lecturer {
+            font-size: 14px;
+            color: #718096;
+            font-style: italic;
+        }
+        
+        .week-upper-bg {
+            background-color: #ebf8ff;
+            border-left: 4px solid #4299e1;
+        }
+        
+        .week-lower-bg {
+            background-color: #fffaf0;
+            border-left: 4px solid #ed8936;
+        }
+        
+        .no-classes {
+            text-align: center;
+            padding: 30px 20px;
+            color: #a0aec0;
+            font-style: italic;
+            font-size: 16px;
+        }
+        
+        /* Мобильная адаптация */
+        @media (max-width: 768px) {
+            .container {
+                padding: 12px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            .week-info {
+                padding: 12px;
+            }
+            
+            #current-week-info {
+                font-size: 15px;
+            }
+            
+            .day-header {
+                padding: 12px 14px;
+            }
+            
+            .day-title {
+                font-size: 17px;
+            }
+            
+            .class-item {
+                padding: 14px;
+            }
+            
+            .time {
+                font-size: 15px;
+            }
+            
+            .subject {
+                font-size: 14px;
+            }
+            
+            .lecturer {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Расписание группы МА-12</h1>
+        <p class="subtitle">Семестр начинается с 1 сентября</p>
+        
+        <div class="week-info">
+            <div id="current-week-info">Загрузка информации о неделе...</div>
+            <div class="week-indicator">
+                <div class="week-label week-upper">Верхняя неделя</div>
+                <div class="week-label week-lower">Нижняя неделя</div>
+            </div>
+        </div>
+
+        <div id="schedule-content">
+            <!-- Расписание будет сгенерировано здесь -->
+        </div>
+    </div>
+
+    <script>
+        // Простая функция для инициализации после загрузки DOM
+        function initSchedule() {
+            // Данные расписания
+            var scheduleData = {
+                "monday": [
+                    {
+                        time: "15:50-17:25",
+                        subject: "Визуальные коммуникации и технологии медиа дизайна в городской среде",
+                        lecturer: "Абаимова Е.Л.",
+                        week: "lower"
+                    },
+                    {
+                        time: "17:35-19:10",
+                        subject: "Визуальные коммуникации и технологии медиа дизайна в городской среде",
+                        lecturer: "Абаимова Е.Л.",
+                        week: "both"
+                    }
+                ],
+                "tuesday": [
+                    {
+                        time: "19:15-20:50",
+                        subject: "Архитектурное проектирование",
+                        lecturer: "Адигеев А.Г., Барабаш М.В., Водяной А.М., Е. Мулукаева Н.М., Иванов Г.Г., Исакова С.А., Моргун Н.А., Скоблицкая Ю.А.",
+                        week: "both"
+                    }
+                ],
+                "wednesday": [
+                    {
+                        time: "15:50-17:25",
+                        subject: "Особенности проектирования уникальных общественных зданий",
+                        lecturer: "Адигеев А.Г., Барабаш М.В., Водяной А.М., Е. Мулукаева Н.М., Иванов Г.Г., Исакова С.А., Моргун Н.А., Скоблицкая Ю.А.",
+                        week: "both"
+                    },
+                    {
+                        time: "17:35-19:10",
+                        subject: "В1 Реконструкция исторической застройки",
+                        lecturer: "Шапиро Г.Е., Костенко Н.В.",
+                        week: "both"
+                    },
+                    {
+                        time: "19:15-20:50",
+                        subject: "Методология и предпроектные исследования в архитектуре общественных зданий",
+                        lecturer: "Горгорова Ю.В.",
+                        week: "lower"
+                    }
+                ],
+                "thursday": [
+                    {
+                        time: "17:35-19:10",
+                        subject: "Методология и предпроектные исследования в архитектуре общественных зданий",
+                        lecturer: "Горгорова Ю.В.",
+                        week: "both"
+                    },
+                    {
+                        time: "19:15-20:50",
+                        subject: "Современные компьютерные технологии в архитектуре",
+                        lecturer: "Гевондян А.А.",
+                        week: "both"
+                    }
+                ],
+                "friday": [
+                    {
+                        time: "15:50-17:25",
+                        subject: "Концепции проектирования современных общественных зданий",
+                        lecturer: "Шеремет А.А.",
+                        week: "lower"
+                    },
+                    {
+                        time: "17:35-19:10",
+                        subject: "Концепции проектирования современных общественных зданий",
+                        lecturer: "Шеремет А.А.",
+                        week: "both"
+                    },
+                    {
+                        time: "19:15-20:50",
+                        subject: "Научно-исследовательская деятельность в архитектуре",
+                        lecturer: "Адигеев А.Г., Барабаш М.В., Водяной А.М., Е. Мулукаева Н.М., Иванов Г.Г., Исакова С.А., Моргун Н.А., Скоблицкая Ю.А.",
+                        week: "both"
+                    }
+                ],
+                "saturday": [
+                    {
+                        time: "8:00-9:35",
+                        subject: "Современные тенденции и философские проблемы в архитектуре",
+                        lecturer: "Алексеев С.Ю.",
+                        week: "lower"
+                    },
+                    {
+                        time: "9:50-11:25",
+                        subject: "Современные тенденции и философские проблемы в архитектуре",
+                        lecturer: "Шапиро Г.Е.",
+                        week: "lower"
+                    }
+                ]
+            };
+
+            // Определяем начало семестра (1 сентября 2025)
+            var semesterStart = new Date(2025, 8, 1); // Сентябрь = 8
+            
+            // Функция для вычисления номера недели
+            function getCurrentWeek() {
+                var now = new Date();
+                if (now < semesterStart) return 1;
+                
+                var diffTime = now - semesterStart;
+                var diffWeeks = Math.floor(diffTime / (1000 * 60 * 60 * 24 * 7));
+                return diffWeeks + 1;
+            }
+            
+            // Функция для определения типа недели
+            function getWeekType(weekNumber) {
+                return weekNumber % 2 === 1 ? 'upper' : 'lower';
+            }
+            
+            // Получаем текущую неделю и ее тип
+            var currentWeek = getCurrentWeek();
+            var currentWeekType = getWeekType(currentWeek);
+            
+            // Обновляем информацию о неделе
+            var weekInfoElement = document.getElementById('current-week-info');
+            if (weekInfoElement) {
+                weekInfoElement.textContent = 'Текущая ' + currentWeek + ' неделя • ' + 
+                    (currentWeekType === 'upper' ? 'Верхняя' : 'Нижняя') + ' неделя';
+            }
+            
+            // Подсвечиваем текущую неделю
+            var weekLabels = document.querySelectorAll('.week-label');
+            for (var i = 0; i < weekLabels.length; i++) {
+                weekLabels[i].classList.remove('current');
+            }
+            var currentLabel = document.querySelector('.week-' + currentWeekType);
+            if (currentLabel) {
+                currentLabel.classList.add('current');
+            }
+            
+            // Функция для отображения расписания
+            function renderSchedule() {
+                var scheduleContent = document.getElementById('schedule-content');
+                if (!scheduleContent) return;
+                
+                scheduleContent.innerHTML = '';
+                
+                var days = [
+                    { id: 'monday', name: 'Понедельник', icon: '📅' },
+                    { id: 'tuesday', name: 'Вторник', icon: '📅' },
+                    { id: 'wednesday', name: 'Среда', icon: '📅' },
+                    { id: 'thursday', name: 'Четверг', icon: '📅' },
+                    { id: 'friday', name: 'Пятница', icon: '📅' },
+                    { id: 'saturday', name: 'Суббота', icon: '📅' }
+                ];
+                
+                var hasClasses = false;
+                
+                for (var i = 0; i < days.length; i++) {
+                    var day = days[i];
+                    var dayData = scheduleData[day.id];
+                    if (!dayData) continue;
+                    
+                    // Фильтруем занятия для текущей недели
+                    var dayClasses = [];
+                    for (var j = 0; j < dayData.length; j++) {
+                        var item = dayData[j];
+                        if (item.week === 'both' || item.week === currentWeekType) {
+                            dayClasses.push(item);
+                        }
+                    }
+                    
+                    if (dayClasses.length === 0) continue;
+                    
+                    hasClasses = true;
+                    
+                    var dayElement = document.createElement('div');
+                    dayElement.className = 'schedule-day';
+                    
+                    var dayHeader = document.createElement('div');
+                    dayHeader.className = 'day-header';
+                    dayHeader.innerHTML = '<span class="day-icon">' + day.icon + 
+                                        '</span><span class="day-title">' + day.name + '</span>';
+                    
+                    dayElement.appendChild(dayHeader);
+                    
+                    for (var k = 0; k < dayClasses.length; k++) {
+                        var classItem = dayClasses[k];
+                        var classElement = document.createElement('div');
+                        var weekClass = currentWeekType === 'upper' ? 'week-upper-bg' : 'week-lower-bg';
+                        classElement.className = 'class-item ' + weekClass;
+                        
+                        classElement.innerHTML = '<div class="time">' + classItem.time + 
+                                              '</div><div class="subject">' + classItem.subject + 
+                                              '</div><div class="lecturer">' + classItem.lecturer + '</div>';
+                        
+                        dayElement.appendChild(classElement);
+                    }
+                    
+                    scheduleContent.appendChild(dayElement);
+                }
+                
+                // Если нет занятий на неделе
+                if (!hasClasses) {
+                    scheduleContent.innerHTML = '<div class="no-classes">На этой неделе занятий нет</div>';
+                }
+            }
+            
+            // Запускаем отображение расписания
+            renderSchedule();
+        }
+        
+        // Запускаем инициализацию когда DOM готов
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initSchedule);
+        } else {
+            initSchedule();
+        }
+    </script>
+</body>
+</html>
